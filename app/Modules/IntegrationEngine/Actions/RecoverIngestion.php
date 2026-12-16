@@ -2,6 +2,7 @@
 
 namespace App\Modules\IntegrationEngine\Actions;
 
+use App\Modules\IdentityAccess\Actions\RecordAuditLog;
 use App\Modules\IntegrationEngine\Enums\IngestionStatus;
 use App\Modules\IntegrationEngine\Jobs\ProcessIngestionJob;
 use App\Modules\IntegrationEngine\Models\Ingestion;
@@ -92,6 +93,17 @@ class RecoverIngestion
             ]);
             ProcessIngestionJob::dispatch($ingestion->id)->onQueue((string) config('integration.queue'));
             $recovered++;
+
+            app(RecordAuditLog::class)->handle(
+                event: 'ingestion.retried',
+                actorId: auth()->id(),
+                actorType: auth()->check() ? 'user' : 'scheduler',
+                subject: $ingestion,
+                metadata: [
+                    'dataset' => $ingestion->dataset->value,
+                    'retry_failed' => $retryFailed,
+                ],
+            );
 
             Log::info('Integration ingestion recovered and queued.', ['ingestion_id' => $ingestion->id]);
         }

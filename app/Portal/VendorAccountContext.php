@@ -18,7 +18,7 @@ class VendorAccountContext
         $user ??= auth()->user();
 
         if (! $user instanceof User || ! $user->is_active || ! $user->hasRole('vendor-user')) {
-            throw new AuthorizationException('Vendor portal access is not authorised.');
+            throw new AuthorizationException('Vendor portal access is not authorised!!!!');
         }
 
         $account = Account::query()

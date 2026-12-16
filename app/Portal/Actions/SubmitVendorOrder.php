@@ -9,6 +9,7 @@ use App\Models\AccountProductPrice;
 use App\Models\Product;
 use App\Models\SalesOrder;
 use App\Models\User;
+use App\Modules\IdentityAccess\Actions\RecordAuditLog;
 use App\Portal\Orders\NormalizeOrderQuantity;
 use App\Portal\Pricing\ResolveAccountProductPrice;
 use App\Portal\Queries\VendorCatalogueQuery;
@@ -195,6 +196,20 @@ class SubmitVendorOrder
                     'external_id' => null,
                 ]);
             }
+
+            app(RecordAuditLog::class)->handle(
+                event: 'order.submitted',
+                actorId: $user->getKey(),
+                actorType: 'user',
+                accountId: $account->getKey(),
+                subject: $order,
+                metadata: [
+                    'order_number' => $order->order_number,
+                    'total_amount' => $order->total_amount,
+                    'currency' => $order->currency,
+                    'line_count' => count($validatedLines),
+                ],
+            );
 
             return $order->load('lines.product');
         }, 3));

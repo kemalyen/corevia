@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Modules\IdentityAccess\Models\AuditLog;
 use App\Modules\IntegrationEngine\Models\Ingestion;
+use App\Policies\AuditLogPolicy;
 use App\Policies\IngestionPolicy;
 use App\Portal\Assistant\Contracts\AiProvider;
 use App\Portal\Assistant\LaravelAiProvider;
@@ -36,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(AuditLog::class, AuditLogPolicy::class);
         Gate::policy(Ingestion::class, IngestionPolicy::class);
         Gate::before(fn (User $user): ?bool => $user->hasRole('super-admin') ? true : null);
 

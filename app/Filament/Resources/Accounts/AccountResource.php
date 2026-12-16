@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Accounts;
 use App\Filament\Resources\Accounts\Pages\CreateAccount;
 use App\Filament\Resources\Accounts\Pages\EditAccount;
 use App\Filament\Resources\Accounts\Pages\ListAccounts;
+use App\Filament\Resources\Accounts\Pages\ManageAccountCatalogue;
 use App\Filament\Resources\Accounts\Pages\ManageAccountProductPrices;
 use App\Filament\Resources\Accounts\Pages\ManageAccountSalesOrders;
 use App\Filament\Resources\Accounts\Pages\ManageAccountUsers;
@@ -51,6 +52,7 @@ class AccountResource extends Resource
         return $page->generateNavigationItems([
             ViewAccount::class,
             EditAccount::class,
+            ManageAccountCatalogue::class,
             ManageAccountUsers::class,
             ManageAccountSalesOrders::class,
             ManageAccountProductPrices::class,
@@ -64,6 +66,7 @@ class AccountResource extends Resource
             'create' => CreateAccount::route('/create'),
             'view' => ViewAccount::route('/{record}'),
             'edit' => EditAccount::route('/{record}/edit'),
+            'catalogue' => ManageAccountCatalogue::route('/{record}/catalogue'),
             'users' => ManageAccountUsers::route('/{record}/users'),
             'sales-orders' => ManageAccountSalesOrders::route('/{record}/sales-orders'),
             'product-prices' => ManageAccountProductPrices::route('/{record}/product-prices'),

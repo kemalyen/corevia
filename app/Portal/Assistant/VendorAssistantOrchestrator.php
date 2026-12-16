@@ -4,6 +4,7 @@ namespace App\Portal\Assistant;
 
 use App\Models\Account;
 use App\Models\User;
+use App\Modules\IdentityAccess\Actions\RecordAuditLog;
 use App\Portal\Assistant\Contracts\AiProvider;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -45,6 +46,18 @@ class VendorAssistantOrchestrator
                     'tool' => $name,
                     'status' => $status,
                 ]);
+
+                app(RecordAuditLog::class)->handle(
+                    event: 'ai.tool_executed',
+                    actorId: $user->getKey(),
+                    actorType: 'user',
+                    accountId: $account->getKey(),
+                    subject: $account,
+                    metadata: [
+                        'tool' => $name,
+                        'status' => $status,
+                    ],
+                );
 
                 return $payload;
             },

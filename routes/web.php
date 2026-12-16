@@ -13,13 +13,11 @@ use App\Livewire\Portal\Profile;
 use App\Livewire\Portal\Reports;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
-
 Route::middleware('guest')->group(function (): void {
-    Route::livewire('/portal/login', Login::class)->name('login');
+    Route::livewire('/login', Login::class)->name('login');
 });
 
-Route::prefix('portal')
+Route::prefix('/')
     ->name('portal.')
     ->middleware(['auth', 'auth.session', 'vendor.portal'])
     ->group(function (): void {

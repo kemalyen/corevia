@@ -1,7 +1,7 @@
 <?php
 
 use App\Enums\AccountProductAccessMode;
-use App\Filament\Resources\Accounts\Pages\EditAccount;
+use App\Filament\Resources\Accounts\Pages\ManageAccountCatalogue;
 use App\Filament\Resources\Accounts\Pages\ManageAccountProductPrices;
 use App\Models\Account;
 use App\Models\AccountProductPrice;
@@ -44,7 +44,7 @@ it('allows authorised staff to configure restricted product and category grants'
     $category = ProductCategory::factory()->create();
     $this->actingAs($administrator);
 
-    Livewire::test(EditAccount::class, ['record' => $account->getRouteKey()])
+    Livewire::test(ManageAccountCatalogue::class, ['record' => $account->getRouteKey()])
         ->fillForm([
             'product_access_mode' => AccountProductAccessMode::RESTRICTED->value,
             'permittedProducts' => [$product->getKey()],

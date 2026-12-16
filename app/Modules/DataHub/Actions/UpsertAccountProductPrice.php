@@ -5,6 +5,7 @@ namespace App\Modules\DataHub\Actions;
 use App\Models\Account;
 use App\Models\AccountProductPrice;
 use App\Models\Product;
+use App\Modules\IdentityAccess\Actions\RecordAuditLog;
 use DomainException;
 
 class UpsertAccountProductPrice
@@ -39,6 +40,20 @@ class UpsertAccountProductPrice
         $wasRecentlyCreated = ! $price->exists;
         $price->amount = $data['amount'];
         $price->save();
+
+        app(RecordAuditLog::class)->handle(
+            event: 'pricing.upserted',
+            actorType: 'system',
+            accountId: $account->getKey(),
+            subject: $price,
+            metadata: [
+                'product_id' => $product->getKey(),
+                'amount' => $price->amount,
+                'currency' => $price->currency,
+                'unit_of_measure' => $price->unit_of_measure,
+                'created' => $wasRecentlyCreated,
+            ],
+        );
 
         return $wasRecentlyCreated;
     }
