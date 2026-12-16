@@ -84,3 +84,33 @@ it('restricts AuditLogResource to super-admin and blocks mutations', function ()
         ->get(route('filament.management.resources.audit-logs.index'))
         ->assertForbidden();
 });
+
+it('automatically records audit logs when accounts or users are updated', function (): void {
+    $superAdmin = User::factory()->create();
+    $superAdmin->assignRole('super-admin');
+    $this->actingAs($superAdmin);
+
+    $account = Account::factory()->create(['name' => 'Before Name']);
+    $account->update(['name' => 'After Name']);
+
+    $user = User::factory()->create(['account_id' => $account->getKey()]);
+    $user->update(['name' => 'Updated User', 'password' => 'new-secret-password']);
+
+    $accountLog = AuditLog::query()
+        ->where('event', 'account.updated')
+        ->where('subject_id', (string) $account->getKey())
+        ->first();
+
+    $userLog = AuditLog::query()
+        ->where('event', 'user.updated')
+        ->where('subject_id', (string) $user->getKey())
+        ->first();
+
+    expect($accountLog)->not->toBeNull()
+        ->and($accountLog->actor_id)->toBe($superAdmin->getKey())
+        ->and($accountLog->account_id)->toBe($account->getKey())
+        ->and($accountLog->metadata['changes']['name'] ?? null)->toBe('After Name')
+        ->and($userLog)->not->toBeNull()
+        ->and($userLog->metadata['changes']['name'] ?? null)->toBe('Updated User')
+        ->and($userLog->metadata['changes']['password'] ?? null)->toBe('[REDACTED]');
+});
