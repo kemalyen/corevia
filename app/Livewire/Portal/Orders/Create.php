@@ -48,11 +48,16 @@ class Create extends Component
     #[Locked]
     public ?int $submittedOrderId = null;
 
+    /** @var array<string, mixed>|null */
+    public ?array $cloneNotice = null;
+
     public function mount(VendorAccountContext $accountContext, VendorOrderDraft $draft): void
     {
         $this->activeAccountId = $accountContext->resolve($this->user())->getKey();
         $this->lines = $draft->current($this->user());
         $this->submissionToken = (string) Str::uuid();
+        $notice = session()->pull('portal_order_clone_notice');
+        $this->cloneNotice = is_array($notice) ? $notice : null;
     }
 
     /**

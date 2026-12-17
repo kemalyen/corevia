@@ -7,8 +7,10 @@ use App\Models\User;
 use App\Modules\IdentityAccess\Models\AuditLog;
 use App\Modules\IdentityAccess\Observers\AuditModelObserver;
 use App\Modules\IntegrationEngine\Models\Ingestion;
+use App\Modules\IntegrationEngine\Models\OutboundOrderExport;
 use App\Policies\AuditLogPolicy;
 use App\Policies\IngestionPolicy;
+use App\Policies\OutboundOrderExportPolicy;
 use App\Portal\Assistant\Contracts\AiProvider;
 use App\Portal\Assistant\LaravelAiProvider;
 use Carbon\CarbonImmutable;
@@ -42,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(AuditLog::class, AuditLogPolicy::class);
         Gate::policy(Ingestion::class, IngestionPolicy::class);
+        Gate::policy(OutboundOrderExport::class, OutboundOrderExportPolicy::class);
         Gate::before(fn (User $user): ?bool => $user->hasRole('super-admin') ? true : null);
 
         Account::observe(AuditModelObserver::class);

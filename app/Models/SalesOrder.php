@@ -47,6 +47,8 @@ class SalesOrder extends Model
         'portal_submission_token',
         'submitted_by_user_id',
         'customer_reference',
+        'last_exported_at',
+        'outbound_export_count',
     ];
 
     protected $casts = [
@@ -55,6 +57,8 @@ class SalesOrder extends Model
         'status' => OrderStatus::class,
         'origin' => OrderOrigin::class,
         'erp_sync_state' => ErpSyncState::class,
+        'last_exported_at' => 'immutable_datetime',
+        'outbound_export_count' => 'integer',
     ];
 
     /** @return HasMany<SalesOrderLine, $this> */

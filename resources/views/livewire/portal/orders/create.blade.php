@@ -14,6 +14,26 @@
             <p class="mt-2 text-slate-500">Prices and ownership are revalidated when you submit.</p>
         </header>
 
+        @if ($cloneNotice)
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+                <p class="font-semibold">Cloned from {{ $cloneNotice['source_order_number'] ?? 'previous order' }} — please review before submitting:</p>
+                @if (! empty($cloneNotice['skipped']))
+                    <ul class="mt-2 list-disc space-y-1 pl-5">
+                        @foreach ($cloneNotice['skipped'] as $item)
+                            <li><strong>{{ $item['sku'] }}</strong> ({{ $item['name'] }}): {{ $item['reason'] }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+                @if (! empty($cloneNotice['repriced']))
+                    <ul class="mt-2 list-disc space-y-1 pl-5">
+                        @foreach ($cloneNotice['repriced'] as $item)
+                            <li><strong>{{ $item['sku'] }}</strong> ({{ $item['name'] }}): unit price updated from {{ $item['currency'] }} {{ $item['old_price'] }} to {{ $item['currency'] }} {{ $item['new_price'] }}.</li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        @endif
+
         <section
             x-data="{
                 query: @js($selectedProductLabel ?? ''),
